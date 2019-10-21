@@ -1,4 +1,4 @@
-Astrid brings together both purely functional and imperative programming styles in perfect harmony. Any "purely functional" language must permit some mechanism to make side effects to be able to do any useful work; what's important is that such "impure" functions are clearly isolated from their pure counterparts.
+Astrid brings together both purely functional and imperative programming styles. Any "purely functional" language must permit some mechanism to make side effects to be able to do any useful work; what's important is that such "impure" functions are clearly isolated from their pure counterparts.
 
 Impure functions in Astrid are required to declare which side effects they are permitted to make. These constraints are then statically verified; if a function tries to make a side effect which it does not declare, either directly, or indirectly via another function call, this is an error.
 
