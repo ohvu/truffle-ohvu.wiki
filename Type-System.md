@@ -1,6 +1,6 @@
 A type in Astrid is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `(> 10)`.
 
-The type system is not nominative like most type systems, which is to say that types don't really have names. It is often convenient, however, to refer to types by name, in which case they should be referred to by the name of the variable they are assigned to.
+The type system is not nominative like most type systems, which is to say that types don't really have names.
 
 We can inform the compiler that an expression should resolve to something matching a certain type by preceding it with a type annotation. A type annotation is an expression which begins with the character `^`. For example:
 
