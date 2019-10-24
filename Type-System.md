@@ -22,8 +22,8 @@ Type predicates are powerful, but in and of themselves they are not very conveni
 
 For example, we can define a simple pattern which describes a type of two-dimensional vectors:
 
-    (define vec2 {:x ^double X
-                  :y ^double Y})
+    (define vec2 ~{:x ^double x
+                   :y ^double y})
 
 Then we can match some values against this pattern to check type membership.
 
@@ -39,6 +39,10 @@ Then we can match some values against this pattern to check type membership.
     ^vec2 {:x "hello"
            :y "world"})
     ;; :false
+
+    (define mag2 (/ v -> (sqrt (+ (^ 2 (:x v)) (^ 2 (:y v))))))
+
+    (define mag2 (/ {:x x :y y} -> (sqrt (+ (* x x) (* y y)))))
 
 Note that there is nothing special about the name `vec2` here, is is simply a variable whose assigned value happens to be a pattern.
 
