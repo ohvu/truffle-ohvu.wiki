@@ -1,18 +1,18 @@
-A type in Astrid is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `(> 10)`.
+A type in Astrid is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `#(> 10)`.
 
 The type system is not nominative like most type systems, which is to say that types don't really have names.
 
 We can inform the compiler that an expression should resolve to something matching a certain type by preceding it with a type annotation. A type annotation is an expression which begins with the character `^`. For example:
 
-    ^(> 10) 12
+    ^#(> 10) 12
     ;; 12
 
-    ^(> 10) 9.99
+    ^#(> 10) 9.99
     ;; !error
 
-Notice that every value is self-describing via the equality function. That is, by partially applying `eq` to a value, we produce a type predicate which matches only that value.
+Notice that every value is self-describing via the equality function. That is, by partially applying `eq` to a value, we produce a type predicate which matches only that exact value.
 
-    ^(eq 10) 10
+    ^#(eq 10) 10
 
 In a sense, this means that each value can trivially produce the exact reification of its own unit type. In turn this unit type must be a valid specialization of every other type of which the value is a member.
 
@@ -40,9 +40,9 @@ Then we can match some values against this pattern to check type membership.
            :y "world"})
     ;; :false
 
-    (define mag2 (/ v -> (sqrt (+ (^ 2 (:x v)) (^ 2 (:y v))))))
+    (define mag2 (/ (v) (sqrt (+ (^ 2 (:x v)) (^ 2 (:y v))))))
 
-    (define mag2 (/ {:x x :y y} -> (sqrt (+ (* x x) (* y y)))))
+    (define mag2 (/ ({:x x :y y}) (sqrt (+ (* x x) (* y y)))))
 
 Note that there is nothing special about the name `vec2` here, is is simply a variable whose assigned value happens to be a pattern.
 
@@ -54,26 +54,26 @@ Note that there is nothing special about the name `vec2` here, is is simply a va
 
 Since type predicates attempt to bind any free variables, and will unify those in the same lexical scope, it is possible to write a type predicate which throws away its argument but is still useful.
 
-    ?(< a b) (a b)
+    ^\(< a b) (a b)
 
-Type patterns can declare arbitrary constraints in the form of boolean expressions. Constraints are denoted by a leading ?. Since they are implemented with macros, they must directly precede the expression they relate to.
+Type predicates can declare arbitrary constraints in the form of boolean expressions. The `\` character is the name of a macro which creates a function returning the value passed to the macro and discarding all its arguments.
 
 There is no restriction on where constraints can appear. When they appear before an expression, they apply to all sub-expressions.
 
-    (define positive-int (< 0))
+    (define positive-int #(< 0))
 
-    ^(and (< 0)
-          (even))
+    ^(and #(< 0)
+          #(even))
     (some-positive-even-int)
 
 They can appear in a scope where a variable has not been declared yet, in which case they will apply to all unrelated variable declarations with that name appearing within that scope.
 
-?(> i 0)
+^#(< 0)
 (progn
-  (define positive-int ^int i)
+  (define positive-int ~ ^int i)
 
-  ?(even i)
-  (define positive-even-int ^int i)
+  ^#(even)
+  (define positive-even-int ~ ^int i)
 
   (do-stuff ...))
 
@@ -102,17 +102,8 @@ Here the variable `t` is introduced to represent the types of the elements of a 
 But type variables don't have to be patterns, they can be values of any type. For example the type of a heterogeneous list of fixed length could be expressed as follows:
 
 (define listn
-  (listn n) (_ . (listn (- n 1))) :where (> n 0)
-  (listn 0) ())
-
-(define listn (lambda (^(> 0) n (_ . (listn (- n 1))))
-                      (0 ()))
-
-(define (listn ^(> 0) n) (_ . (listn (- n 1)))
-        (listn 0) ())
-
-(define listn /(^(> 0) n -> ~(_ . (listn (- n 1)))
-              |(0 -> ~()))
+  (/ (^#(< 0) n) (_ . (listn (- n 1)))
+   | (0) ()))
 
 We don't always need to parameterize all type variables ourselves, sometimes we can rely on the inference engine to perform this task. We can even extract this information so it's available at runtime, or apply addition constraints. For instance here is a function which accepts a minimum of 10 arguments, and which returns the number of arguments given.
 
