@@ -18,32 +18,32 @@ Which binds argument list A to parameters P to evaluate body B. P is just a list
 Some examples of expressions which evaluate to functions
 
     ;; alias for addition
-    /(a -> b -> (+ a b))
+    (/ a b -> (+ a b))
 
     ;; identity function
-    /(x -> x)
+    (/ x -> x)
 
     ;; function which adds 10 to argument
-    (+ 10)
+    #(+ 10)
 
 We can also express the types of functions with similar notations. The types mean only that given something conforming to the input types, the function must return something of the output type. They do not preclude the function from also accepting values of other types.
 
-    ^/(string -> int -> character)
+    ^(/ string int -> character)
 
-    ^/(int -> int)
-     |(double -> double)
+    ^(/ int -> int
+      | double -> double)
 
     ;; function a list of `a` and an int to an `a`
-    ^/((list a) -> int -> a)
+    ^(/ (list a) int -> a)
 
     ;; define it...
     (define get-item
-      /((h . t) -> 0 -> h)
-      |((_ . t) -> i -> (get-item t (-- i))))
+      (/ (h . t) 0 -> h
+       | (_ . t) i -> (get-item t (-- i)))
 
 # Map Access
 
-    (('keyword T) M)
+    ((keyword T) M)
     (:T M)
 
 Which resolves the value of key T in map M
