@@ -20,10 +20,15 @@ Scoping reader macros still seems possible. We can just have ad-hoc lexical scop
 How do we load reader macros from other files then?
 
 Examples
-:X        ->    (keyword X)
-'X        ->    (quote X)
-^X Y        ->    (type X Y)
-{A B . C}    ->    (set A B . C)
+
+- `:X` produces `(keyword X)`
+
+- `'X` produces `(quote X)`
+
+- `^X Y` produces `(type X Y)`
+
+- `{A B . C}` produces `(set A B . C)`
+
 Module Access
 Access to modules must be provided to both reader and compiler macros. Preferable by name and scope rather than relative path.
 
