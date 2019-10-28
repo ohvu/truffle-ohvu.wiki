@@ -1,6 +1,6 @@
 An evaluation strategy, implemented by an "evaluator", is chosen for an expression according to the form of the value in the car position, once all sub-expressions have been evaluated.
 
-An evaluable expression must take the following form:
+An expression, once its arguments have been evaluated, must take the following form:
 
     ((^symbol S . _) . _)
 
@@ -8,12 +8,22 @@ Here, the symbol S is the name of the evaluator to be applied to the expression.
 
 # Classical Lambda
 
-    ((lambda P . B) . A)
+    ((lambda p . b) . a)
 
-Which binds argument list A to parameters P to evaluate body B. P is just a list of symbols of static length, thus ideally we can transparently support currying & partial application.
+Which binds argument list a to parameters p to evaluate body b. The form of p may either be a symbol, a proper list of symbols, or a list of symbols terminated with a symbol in the final cdr position (e.g. `(a b . c)`).
 
-    (/ (P1 P2 P3) . B)
-    ;; desugars to (lambda (P1 P2 P3) . B)
+Pattern matching can be used to 
+
+    (\ (p1 p2 p3) b1 b2
+     | (p4 p5) b3)
+
+    \((p1 p2 p3) b1 b2)
+    |((p4 p5) b3)
+
+    ;; desugars to
+    (lambda P (match P
+      (~(P1 P2 P3) B1 B2)
+      (~(P4 P5) B3)))
 
 Some examples of expressions which evaluate to functions
 
