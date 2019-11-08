@@ -3,15 +3,17 @@ Preste
 
 .. contents::
 
-Overview
---------
+Language Overview
+-----------------
 
 Preste is a predicatively-typed, purely-functional Lisp with the following goals.
 
-* An innovative :ref:`types`, making power-features like dependent types intuitively accessible to the average coder.
+* An innovative "predicative" `type system <../Types>`_, making power-features like dependent types intuitively accessible to the average coder.
 
-* An [[Effect System|effect system]], to bring the power of purely-functional programming to the imperative programming model.
+* An `effect system <../Effects>`_, to bring the power of purely-functional programming to the imperative programming model.
 
-* A deterministic [[Concurrency|concurrency]] model, with simple imperative control over inter-coroutine communication.
+* A deterministic `concurrency model <../Concurrency>`_ with simple imperative control over inter-coroutine communication.
 
-* Lisp-like macro metaprogramming, but with the additional power of the effect system to allow nested macros to communicate within their lexical scope.
+* Lisp-like `macro metaprogramming <../Macros>`_, but with the additional power of the effect system to allow nested macros to collaborate within their lexical scope.
+
+* A state-of-the-art reference implementation based on `GraalVM & Truffle </oracle/graal>`_, supporting either interpreted mode with JIT compilation, or native image compilation.
