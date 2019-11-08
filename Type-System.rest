@@ -1,3 +1,5 @@
+.. types:
+
 A type in Preste is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `#(> 10)`.
 
 The type system is not nominative like most type systems, which is to say that types don't really have names.
@@ -16,7 +18,8 @@ Notice that every value is self-describing via the equality function. That is, b
 
 In a sense, this means that each value can trivially produce the exact reification of its own unit type. In turn this unit type must be a valid specialization of every other type of which the value is a member.
 
-# Type Patterns
+Type Patterns
+-------------
 
 Type predicates are powerful, but in and of themselves they are not very convenient for expressing complex types. The standard library builds on this foundation to implement a system for defining types as patterns.
 
@@ -50,7 +53,8 @@ Note that there is nothing special about the name `vec2` here, is is simply a va
 (matches (quote value) value)
 ; => :true
 
-# Type Constraints
+Type Constraints
+----------------
 
 Since type predicates attempt to bind any free variables, and will unify those in the same lexical scope, it is possible to write a type predicate which throws away its argument but is still useful.
 
@@ -77,7 +81,8 @@ They can appear in a scope where a variable has not been declared yet, in which 
 
   (do-stuff ...))
 
-# Type Variables
+Type Variables
+--------------
 
 Higher order types are expressed as a function which returns a type. The parameters of the type are the parameters of the function. For example we may express the type of a homogeneous list as a function from a pattern to a pattern as follows.
 
