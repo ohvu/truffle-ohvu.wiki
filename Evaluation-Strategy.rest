@@ -1,0 +1,137 @@
+Side-Effecting Expressions
+==========================
+
+Code which may make side effects has a guaranteed evaluation order, otherwise it is not possible to reliably reason about when side effects are actually performed.
+
+Pure Expressions
+================
+
+Pure functions do not need to guarantee any particular order of evaluation.
+
+Constant Folding
+----------------
+
+Because everything is immutable, a ton of stuff can be constant folded. When we don't need to guarantee an evaluation order, and when we know the values of our input statically, we can evaluate the code *at compile time*.
+
+Take equality. Many languages statically check that the operands are of the same type and fail compilation if they're not. The statically-known types of two values may have different specificities here, so to statically check the potential for equality we should try to unify these types and check if this appears to produce an instantiable type.
+
+Also since we can statically verify that parts of the structures are equal, we should only have to check the variable portions at runtime.
+
+Both these things can be achieved by constant folding. The first can only be done by a static compiler, but the second can be done happily by a JIT compiler.
+
+Probably instead of a specific type error this should produce a warning in the compilation context that a free variable is mentioned within an expression which always evaluates to the same thing (i.e. `:false` in this case) which probably indicates a mistake.
+
+To get the most out of it we can define more sophisticated mechanisms of constant propagation involving inlining e.g.
+
+; given add which takes exactly two params
+
+(def-func (sum addends)
+    (match addends
+        () 0
+(a) a
+#{h1 h2 . t} (sum (add h1 h2) . t)))
+
+; then
+
+(sum 1 var 2 3)
+
+; we know `var` is pure, and we don't need to evaluate it in order, so folds to:
+
+(sum 6 var)
+
+When we extract elements from `addends` via `match` we destructure it as a set, making order of the elements extracted non-deterministic. This allows the compiler to fold the statically known values first regardless of the order they appear in the argument list.
+
+; and then can we inline that invocation
+
+(sum 6 var)
+
+; becomes
+
+(match (6 var)
+(a) a
+#{h1 h2 . t} (sum (add h1 h2) . t))
+
+
+
+(sum (add 6 var) . ())
+
+; and then can we inline that invocation
+
+(match ((add 6 var))
+(a) a
+#{h1 h2 . t} (sum \\(add h1 and h2\\) . t)))
+
+; and if we can do the match against the type of (add 6 var) then we can specialise again, otherwise we stop here.
+
+(add 6 var)
+
+Unification
+-----------
+
+Pure functions, under certain circumstances, don't even need to guarantee that their result is evaluated before their arguments. In some instances they can work backwards from a result to work out the values to bind to one or more arguments.
+
+In other words, certain pure functions may be subject to unification. This should be of particular value WRT type inference & unification of patterns. It may not make sense to surface this capability in any other way in the language.
+
+Rather than e.g. embedding a prolog DSL, can we identify a subset of the language which is unifiable under certain circumstances? Is it sufficient to simply pattern-match against known-total and pure functions to find those for which it's safe to attempt to unify?
+
+Simple example, let's say we have a built-in function to test if two symbols are the same:
+
+(define (is a b) \*a and b are both symbols and are equal*\ )
+
+; We then define a function for equality:
+; (with examples of type-annotation macros (some of which are redundant))
+
+^(all (fun _ boolean)
+      pure
+      total
+      (unifies 'a 'b))
+(define (eq a b)
+        ^boolean
+        (match a
+               ((x . y) (match b
+                             ((i . j) (and (eq x i) (eq y j)))
+                             (_ :false))
+               (x (is x b))))
+
+(define (eq (x . y) (i . j)) (and (eq x i) (eq y j))
+        (eq x i) (is x i)
+        (eq _ _) :false)
+
+; so if we have the following constraint
+
+(eq m 'n)    ; must be true
+(match m
+       ((x y) (match 'n
+                     (i j) … 
+                     _ :false)
+      x (is x 'n)) ; matching arm must be true
+(match m
+    (x y) :false    ; get rid of arm which gives false
+    x (is x 'n))
+(match m x (is x 'n))    ;the remaining arm must be true
+(match m 'n (is 'n 'n))
+(match m 'n :true)
+; try to expand out match ...
+m = 'n
+
+
+
+
+
+; given
+(define funky (\ (a b c) (+ a (- b c)))
+
+(define increase (\
+  (^$(> 10) i)
+  (+ i 10))
+
+; then
+(increase (funky 1 2 x))
+
+; implies the constraint
+(< (funky 1 2 x) 10)
+(< (+ 1 (- 2 x)) 10)
+(< (- 2 x) 9)
+(< 2 (+ 9 x)) ; the difficulty here is identifying that we want to isolate a sub-expression which contains only constants so we can fold it.
+(< (- 3 10) x)
+(< -7 x)
