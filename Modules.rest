@@ -1,0 +1,23 @@
+.. contents::
+
+Using Modules
+=============
+
+Interaction with the module system from user code is performed by way of side effects, both to import from and export to logical modules.
+
+Publishing Modules
+------------------
+
+Consuming Modules
+-----------------
+
+Behind the Scenes
+=================
+
+If the module system is surfaced in the language through side effects, this implies that behind the scenes there is a handler to mediate between modules, and in turn that handlers can be introduced by the user to customise this behaviour.
+
+Isolation and Safety
+--------------------
+
+Dependency Resolution
+---------------------
