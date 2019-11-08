@@ -1,4 +1,7 @@
-# Compiler Macros
+.. contents::
+
+Compiler Macros
+===============
 
 The compiler provides certain side-effects which macros are allowed to call upon. This could include:
 - Hooks to add constraints to the current type context.
@@ -8,7 +11,8 @@ The compiler provides certain side-effects which macros are allowed to call upon
 
 A macro can also declare its own context via scoped continuations. This implies that the result of the macro must be compiled within the macro rather than be returned by it.
 
-# Reader Macros
+Reader Macros
+=============
 
 The reader, like the compiler, provides its own set of side effects.
 - Scanner functionality, i.e. `advanceInput`, `advanceInputWhile`, `takeInput`, etc.
