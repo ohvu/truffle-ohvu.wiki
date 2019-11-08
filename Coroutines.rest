@@ -13,7 +13,7 @@ Continuations
 
 
 Side Effects
-------------
+============
 
 Rather than implementing effect handlers as callbacks, in the push-api style typical of functional languages, we instead implement them in a pull-api style, where the handler has full control over which effects it wants to deal with and in which order. This allows us to manage all of our shared state within a single logical thread, and a single local scope.
 
@@ -33,7 +33,7 @@ Rather than implementing effect handlers as callbacks, in the push-api style typ
     (result c)))
 
 Generators
-----------
+==========
 
 Define a handler for mediating between a generator and a consumer.
 
