@@ -89,7 +89,9 @@ public static void sayHello(String addressee) {
 "\\
 
 Functions
----------
+=========
+
+Functions are technically just another kind of data, but one of which the interpreter has special knowledge.
 
 There are NO built in functions. Even lambda is not a function, a lambda isn't (necessarily) compiled according to the semantics of the language, it's just a dumb piece of data whose meaning is known to the interpreter. But there can (and should) be intrinsics on core library functions so we can still get good performance.
 
