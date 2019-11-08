@@ -1,7 +1,7 @@
+.. contents::
+
 Preste
 ======
-
-.. contents::
 
 Language Overview
 -----------------
