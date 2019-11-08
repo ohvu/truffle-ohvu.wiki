@@ -1,3 +1,9 @@
+Data
+====
+
+Primitives
+----------
+
 Every value is either a symbol or a cons cell.
 
 There are no other fundamental types at the language level; even things like numbers, strings, and functions are simply compositions of cons cells and symbols. A naive implementation of the language would therefore be very slow, but thankfully a sufficiently clever runtime is able to choose layouts for these values which allow us to operate on them as quickly as if they were built-in types.
@@ -35,11 +41,13 @@ Is `n` here instantiated so it can be used in local scope? Does this mean that a
 
 And we can use reader-macros to implement literals for such types
 
-# Immutability
+Immutability
+------------
 
 This allows for efficient sharing of sub-structure and helps to produce some interesting properties in our type system.
 
-# Literals
+Literals
+----------
 
 Special forms are provided for denoting numeric and textual literals. These forms have no special linguistic status and are implemented as reader macros.
 
@@ -77,3 +85,14 @@ public static void sayHello(String addressee) {
     System.out.print("Hello, " + addressee + "\n");
 }
 "\\
+
+Functions
+---------
+
+There are NO built in functions. Even lambda is not a function, a lambda isn't (necessarily) compiled according to the semantics of the language, it's just a dumb piece of data whose meaning is known to the interpreter. But there can (and should) be intrinsics on core library functions so we can still get good performance.
+
+Functions with side-effects must explicitly advertise them. But the specific side-effects made by a function may be inferred if they are given mentioning type variables.
+
+Conversely, then, any function which does not advertise that it may be side-effecting is guaranteed to be pure, and is therefore trivial for the type system to infer whether a function declaration is pure. Evaluation order does not need to be strictly defined for pure functions, which gives much more flexibility in AST-rewriting-based optimisation.
+
+It should also be possible to specify a pattern which matches only total functions (though not one which matches all total functions). To do this we must identify some subset of the language which is guaranteed to be total, e.g. perhaps those which are not higher-order, recursive, or even just contain loops. Look at e.g. Dhall for prior art.
