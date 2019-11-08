@@ -1,0 +1,14 @@
+Preste
+======
+
+Preste is a predicatively-typed, purely-functional Lisp with the following goals.
+
+* An innovative type system, making power-features like dependent types intuitively accessible to the average coder.
+
+* An effect system, to bring the power of purely-functional programming to the imperative programming model.
+
+* A deterministic concurrency model, with simple imperative control over inter-coroutine communication.
+
+* Lisp-like macro metaprogramming, but with the additional power of the effect system to allow nested macros to communicate within their lexical scope.
+
+.. contents::
