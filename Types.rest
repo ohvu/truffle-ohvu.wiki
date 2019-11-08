@@ -1,5 +1,9 @@
-Type System
------------
+.. warning:: This section is unfinished and exploratory and will change significantly.
+
+.. contents::
+
+Type Predicates
+===============
 
 A type in Preste is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `#(> 10)`.
 
@@ -19,8 +23,8 @@ Notice that every value is self-describing via the equality function. That is, b
 
 In a sense, this means that each value can trivially produce the exact reification of its own unit type. In turn this unit type must be a valid specialization of every other type of which the value is a member.
 
-Type Patterns
--------------
+Patterns
+--------
 
 Type predicates are powerful, but in and of themselves they are not very convenient for expressing complex types. The standard library builds on this foundation to implement a system for defining types as patterns.
 
@@ -54,8 +58,8 @@ Note that there is nothing special about the name `vec2` here, is is simply a va
 (matches (quote value) value)
 ; => :true
 
-Type Constraints
-----------------
+Constraints
+-----------
 
 Since type predicates attempt to bind any free variables, and will unify those in the same lexical scope, it is possible to write a type predicate which throws away its argument but is still useful.
 
@@ -117,3 +121,144 @@ We don't always need to parameterize all type variables ourselves, sometimes we 
 
 So for example, adopting labmda syntax from CL, the term (lambda (x) x) would resolve to itself, and the special meaning would be inferred from its form. Internally it will probably be treated differently, but this is an implementation detail. (This can't work for lambdas with closures over mutable variables.)
 
+Dependent Types
+---------------
+
+Type Classes
+============
+
+Something equivalent to type classes with all the important properties …
+https://www.youtube.com/watch?v=hIZxTQP1ifo
+… Might be impossible for a structurally typed language.
+It is (in general) impossible to infer a unique type for a given variable, since instances may belong to multiple types simultaneously.
+It is also impossible to dispatch uniquely to an instance for a type because types may overlap.
+
+So how do we solve this? We can ensure that no orphan type classes exist by statically manually checking for overlaps, but then if someone registers a type class instance matching a general type pattern (or just _) then no other type class instance can be subsequently registered, rendering the system unusable.
+
+But maybe it is sufficient since type class instances only need to be uniquely identifiable within the local lexical scope. This way the owner of the scope is responsible for achieving coherence. So we have a single "all our type classes" object we dispatch over. We can then pass this object into other methods?
+
+This makes it impossible to reason about something locally. We might have a certain type class instance for a type in lexical scope, then we pass to a method which operates with that type class but they have a different one in scope, this means we fail!
+
+So we need some notion of uniqueness, a class of types for which membership is mutually exclusive. The simplest way appears to be by giving in and formalising some notion of a named type, i.e. by saying the type must be a cons cell and the name is determined by the fully-qualified symbol in the car position. Note that we'd already need to do this to distinguish between e.g. uint and int. But even then there's no guarantee that someone else doesn't try to declare their own type which is similar but not identical...
+
+If we say that namespace isn't allowed to be shared between compilation units, and that you aren't allowed to register a type class for a "named type" with a name in a namespace you don't own, then we can know that there will only be one source of truth for whatever type class instances a given instance belongs to.
+
+Or we can say that invoking an operator of a type class means yielding to a scoped continuation. This means type class instances are effectively dynamically scoped.
+
+This also makes it impossible to reason about something locally.
+
+...
+
+Alternatively we can tag things with out-of-band type information.
+
+Type Annotations
+================
+
+Can we tag the type of some piece of data with meta-data that is not fully derivative of that data? In other words, annotate them with extra "side-channel" information?
+
+This solves our problem of not knowing whether to e.g. interpret a 32 bit binary blob as an int or a float, we can just tag the type appropriately and the type system will make sure it's used consistently.
+
+Let's specify a concept of annotation to achieve this.
+
+@(name value) expression
+
+@name expression
+; this is short for @(name :true)
+
+@!name expression
+; this is short for @(name :false)
+
+A value cannot be annotated simultaneously with two annotations of the same name and different values. An annotation type must be declared before an annotation is used, so that we can constrain the form of the value.
+
+A special annotation is defined `@(all L)` where L is the set of all annotations on the item.
+Documentation
+Perhaps the simplest example use-case for this is to provide documentation. For example we can annotate a function definition with text describing its purpose.
+
+(define doc string)
+
+@(doc "The identity function")
+(define f (x x))
+
+The documentation here is statically associated with the function assigned to the variable `f`. It is not dynamically available at runtime and so imposes no storage or performance burden on f. This does not mean, however, that annotations cannot be reflected over, but any attempt to do so imposes the constraint that the value of doc can be statically determined by the compiler.
+
+(let ((@(doc d) _ f)) d)
+; => "The identity function"
+
+In this scenario the destructuring expression must be specialised and performed statically. Because the let expression here is pure, the whole thing can be constant-folded such that it is compiled down to the appropriate string literal.
+Unique Type Information
+Can we tag a number type with a unit and do automatic unit conversion based on relationships known to the static type system?
+
+(defpat (quantity u) @(unit u) float)
+
+(defun dothing
+       (x)
+       (progn
+         (dowop x)
+         (waple x)))
+
+(defun (dowop ^(quantity :metres) y) ())
+
+(defun (waple ^(quantity :feet) z) ())
+
+This fails, because x is inferred to be annotated with both @(unit :metres) and @(unit :feet).
+Type Classes
+Can we use such a capability to create coherent type classes, by encoding which type class instance we're using via an annotation? Let's try with a simple example for Ord.
+
+(define ord ^pattern a (fun (a a) boolean))
+
+We can then apply this annotation in our definition of a new pattern. Assuming we already have a pattern named `int` and a function named `compareint` with the appropriate signature to match ord.
+
+(defpat ordered-int @(ord ordered-int compareint) int)
+
+; now we can get the ordering of an int
+
+((lambda (i) (getuniq 'ord i)) 0)
+
+; => ((i j) (compareint i j))
+
+(defun (< a b) ^boolean (o a b)
+:where (uniq 'ord a o) (uniq 'ord b o))
+
+(defun
+(isordered) :true
+(isordered h) :true
+(isordered a b . t) (&& (< a b) (isordered b . t)))
+
+
+^(monad
+    '(return (a) (some a)))
+    '(>>=
+(`(some ,a) ^(function ) f) `(some ,(f a))
+(`(none) (function )) `(none)))
+(defpat (optional ^pattern a)
+(anyof 
+`(some ,a)
+`(none)))
+
+
+(defpat (optional ^pattern a)
+(anyof 
+`(some ,a)
+`(none))
+:where
+`(return (,^a x) (some x)))
+    '(>>=
+(`(some ,a) ^(function ) f) `(some ,(f a))
+(`(none) (fun )) `(none)))
+
+(defun (>>= ^(monad m a . {:>>= bind . _}) x)
+    (bind x f))
+
+(defpat (monad 
+        :return ^(a ^(evals (m a)) _) r
+        :>>= ^(((m a) (fun a (m b))) (m b))) b
+    ^(fun `(,pattern) ~(pattern :where (unique monad name r b)) f
+:where (unique pattern name))
+
+
+
+
+
+
+
+Because @ and ? and ^ are macros so they can basically just return themselves and have the side effect of adding constraints to the type system.
