@@ -1,4 +1,4 @@
-A type in Astrid is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `#(> 10)`.
+A type in Preste is essentially just a predicate, and membership in that type is determined by application of that predicate to a value. For example, the type of all numbers which are smaller than 10 can be expressed with the partially-applied function `#(> 10)`.
 
 The type system is not nominative like most type systems, which is to say that types don't really have names.
 
