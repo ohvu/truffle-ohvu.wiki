@@ -6,7 +6,8 @@ An expression, once its arguments have been evaluated, must take the following f
 
 Here, the symbol S is the name of the evaluator to be applied to the expression. The name should resolve to a statically defined evaluator.
 
-# Classical Lambda
+Classical Lambda
+----------------
 
     ((lambda p . b) . a)
 
@@ -52,7 +53,8 @@ We can also express the types of functions with similar notations. The types mea
       (/ ((h . t) 0) h
        | ((_ . t) i) (get-item t (-- i)))
 
-# Map Access
+Map Access
+----------
 
     ((keyword T) M)
     (:T M)
@@ -65,7 +67,8 @@ And allow them to be chained, e.g. `(:T ''U :V M)` to resolve through multiple l
 
 The advantage over just doing this with macros is pretty slim, but we do achieve the potential for dynamically resolving which keys with which to index into the map.
 
-# Class Method
+Class Method
+------------
 
 If we simulate OOP/mutability with side effects (or provide interop with languages with those features) we could choose to dispatch via some sort of v-table on the receiver. The receiver passed to the dispatcher can't actually be the object, since mutable objects don't exist. Instead it would have to resolve to some unique ID which referred to an object known about by the side effect context.
 
@@ -76,7 +79,8 @@ Can we manage to express these semantics in the language and still translate the
     ;; set name on person-1
     (.setName person-1 "Harry")
 
-# Generic Dispatch
+Generic Dispatch
+----------------
 
 All other dispatch mechanisms delegate to just a boring old function call with no pattern matching, overloading, currying & partial application, or other fancy tricks.
 
