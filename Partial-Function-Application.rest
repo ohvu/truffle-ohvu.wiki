@@ -1,3 +1,5 @@
+.. contents::
+
 In a language with variable-arity functions, the usual approach to partial application and currying encounters some awkward ambiguities. Imagine, for instance, a `concat` function, which takes any number of strings and concatenates them into a single result.
 
     (concat "Hello!")
