@@ -1,3 +1,5 @@
+.. contents::
+
 An evaluation strategy, implemented by an "evaluator", is chosen for an expression according to the form of the value in the car position, once all sub-expressions have been evaluated.
 
 An expression, once its arguments have been evaluated, must take the following form:
