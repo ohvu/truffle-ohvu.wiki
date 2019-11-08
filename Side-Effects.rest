@@ -1,4 +1,4 @@
-..contents::
+.. contents::
 
 Preste brings together both purely functional and imperative programming styles. Any "purely functional" language must permit some mechanism to make side effects to be able to do any useful work; what's important is that such "impure" functions are clearly isolated from their pure counterparts.
 
