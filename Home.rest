@@ -6,7 +6,7 @@ Preste
 Language Overview
 -----------------
 
-Preste is a predicatively-typed, purely-functional Lisp with the following goals.
+Preste is a predicatively-typed, purely-functional Lisp dialect with the following goals.
 
 * An innovative "predicative" `type system <../Types>`_, making power-features like dependent types intuitively accessible to the average coder.
 
