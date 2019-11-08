@@ -21,6 +21,8 @@ Notice that every value is self-describing via the equality function. That is, b
 
 In a sense, this means that each value can trivially produce the exact reification of its own unit type. In turn this unit type must be a valid specialization of every other type of which the value is a member.
 
+.. _type_patterns:
+
 Type Patterns
 -------------
 
