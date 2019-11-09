@@ -5,7 +5,7 @@
 Coroutines
 ==========
 
-Coroutines are an important abstraction in Preste. They are the foundation on which both the effect system and concurrency model are implemented. To keep these features safe and easy to reason about, certain constraints are imposed on how coroutines can be used.
+Coroutines are an important abstraction in Preste, forming the basis of both the effect system and the concurrency model. To keep these features safe and easy to reason about, certain constraints are imposed on how coroutines can be used.
 
 Continuations
 -------------
