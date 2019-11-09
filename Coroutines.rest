@@ -17,20 +17,22 @@ Side Effects
 
 Rather than implementing effect handlers as callbacks, in the push-api style typical of functional languages, we instead implement them in a pull-api style, where the handler has full control over which effects it wants to deal with and in which order. This allows us to manage all of our shared state within a single logical thread, and a single local scope.
 
-@(effects (exception string ~'missing-name) (read))
-(define name-part (\ ()
-  (match (read)
-         ((:some n) n)
-         (_ (throw (exception 'missing-name))))))
+.. code:: lisp
 
-(define name (\ ()
-  (list (get-name-part) (get-name-part)))
+  @(effects (exception string ~'missing-name) (read))
+  (define name-part (\ ()
+    (match (read)
+           ((:some n) n)
+           (_ (throw (exception 'missing-name))))))
 
-(define name-with-default (\ (default)
-  (handle ((c (name)))
-    (while (yields? ((~'(exception missing-name) c))
-           (continue c "Bob"))
-    (result c)))
+  (define name (\ ()
+    (list (get-name-part) (get-name-part)))
+
+  (define name-with-default (\ (default)
+    (handle ((c (name)))
+      (while (yields? ((~'(exception missing-name) c))
+             (continue c "Bob"))
+      (result c)))
 
 Generators
 ==========
