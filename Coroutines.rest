@@ -39,76 +39,78 @@ Generators
 
 Define a handler for mediating between a generator and a consumer.
 
-(define consume-with
-  (handler (consumer producer)
-    (while-yields? (production producer)
+.. code:: lisp
+
+  (define consume-with
+    (handler (consumer producer)
+      (while-yields? (production producer)
+        (while-yields? (has-next? consumer)
+          (continue consumer :true))
+        (if-yields? (next consumer)
+          (continue (consumer . producers) (production))))
       (while-yields? (has-next? consumer)
         (continue consumer :true))
-      (if-yields? (next consumer)
-        (continue (consumer . producers) (production))))
-    (while-yields? (has-next? consumer)
-      (continue consumer :true))
-    (if-yields? ((next p))
-      (throw-something))
-    (result p))))
+      (if-yields? ((next p))
+        (throw-something))
+      (result p))))
 
-(define print-consumed $(consume-with print-all))
+  (define print-consumed $(consume-with print-all))
 
-(print-consumed (range 0 10))
-;; 0 1 2 3 4 5 6 7 8 9
+  (print-consumed (range 0 10))
+  ;; 0 1 2 3 4 5 6 7 8 9
 
-(define zip (\
-  ~(zipper)
-  (handler producers
-    (while-yields? productions producers
-      (yield (apply zipper productions)))))
+  (define zip (\
+    ~(zipper)
+    (handler producers
+      (while-yields? productions producers
+        (yield (apply zipper productions)))))
 
-(print-consumed ((zip +) (range 0 10) (range 10 20)))
-;; 10 12 14 16 18 20 22 24 26 28
+  (print-consumed ((zip +) (range 0 10) (range 10 20)))
+  ;; 10 12 14 16 18 20 22 24 26 28
 
-(define filter (\
-  ~(test)
-  (handler (producer)
-    (while-yields? (production) (producer)
-      (if (test production)
-        (yield production)))))
+  (define filter (\
+    ~(test)
+    (handler (producer)
+      (while-yields? (production) (producer)
+        (if (test production)
+          (yield production)))))
 
-(define map (\
-  ~(mapping)
-  (handler (producer)
-    (while-yields? (production) (producer)
-      (yield (mapping production)))))
+  (define map (\
+    ~(mapping)
+    (handler (producer)
+      (while-yields? (production) (producer)
+        (yield (mapping production)))))
 
-(print-consumed ((filter even?) (range 0 10)))
-;; 0 2 4 6 8
+  (print-consumed ((filter even?) (range 0 10)))
+  ;; 0 2 4 6 8
 
-;; resume from a missing value exception with a default
-(handle (throwing-operation)
-  (yields? (error c)
-           (continue c default-value)))
+  ;; resume from a missing value exception with a default
+  (handle (throwing-operation)
+    (yields? (error c)
+             (continue c default-value)))
 
-;; if we experience an exception, return a default result
-(handle
-  ((c throwing-operation))
-  (if (yields? (((error message) c)))
-      (log message)
-      (return default-result)))
+  ;; if we experience an exception, return a default result
+  (handle
+    ((c throwing-operation))
+    (if (yields? (((error message) c)))
+        (log message)
+        (return default-result)))
 
 
 
-;; if we experience an exception, don't handle it, bubble it up
-(handle ((c throwing-operation)))
-;; that is equivalent to just
-(throwing-operation)
+  ;; if we experience an exception, don't handle it, bubble it up
+  (handle ((c throwing-operation)))
+  ;; that is equivalent to just
+  (throwing-operation)
 
 
-;; it's possible to introduce accidental ordering constraints
-(handle
-  ((c1 throwing-operation)
-   (c2 throwing-operation))
-  (if (or (yields? ((error c1)))
-          (yields? ((error c2))))
-      (default-result)))
+  ;; it's possible to introduce accidental ordering constraints
+  (handle
+    ((c1 throwing-operation)
+     (c2 throwing-operation))
+    (if (or (yields? ((error c1)))
+            (yields? ((error c2))))
+        (default-result)))
 
 Here, if c1 is long running, and c2 immediately throws … the exception for c2 is stuck in limbo while we check whether or not c1 yields. This pointlessly prevents us from an early exit.
 
@@ -118,13 +120,13 @@ All continuations started within the handle block must end (or be suspended) bef
 
 Wrap low-level handler code in abstractions
 
-(try (throwing-operation)
+  (try (throwing-operation)
 
-  (catch (some-error message)
-    (log message)
-    (default-result))
+    (catch (some-error message)
+      (log message)
+      (default-result))
 
-  (catch (missing-value)
-    (continue default-value))
+    (catch (missing-value)
+      (continue default-value))
 
-  (finally (close-resource)))
+    (finally (close-resource)))
