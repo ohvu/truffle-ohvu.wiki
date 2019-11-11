@@ -1,6 +1,9 @@
 Preste
 ======
 
+`About <About>`_
+----------------
+
 Preste is a predicatively-typed, purely-functional Lisp dialect with the following goals.
 
 `Type System <Types>`_
