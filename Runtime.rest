@@ -1,0 +1,25 @@
+.. contents::
+
+Design Philosophy
+=================
+
+In the Lisp tradition, the core functionality required to host Preste is very small, and most features are bootstrapped via macro metaprogramming.
+
+A smaller set of primitive functions makes a runtime easier to implement, but fewer built-ins in the runtime means less surface area for optimisation. Instead of sacrificing elegance of specification and appointing special built-in status to a large number of performance critical functions, the philosophy of Preste is instead to *shadow* library implementations with intrinsics. This way implementations are not locked-in to a set of trade-offs chosen by the design of the language.
+
+Reference Implementation
+========================
+
+The reference implementation supports both native image generation and an interpreted mode with a state-of-the-art JIT compiler, via `GraalVM </oracle/graal>`_ and the Truffle language implementation framework.
+
+Though this particular implementation of the Preste runtime is hosted by the JVM, the design of Truffle means that Preste is insulated from any implementation choices of the platform.
+
+
+Interop
+=======
+
+The effect system makes it simple to interface with languages with different semantics without polluting the functional-purity and value-immutability of Preste.
+
+Java interop is valuable within the JVM ecosystem, so special API is provided to facilitate this.
+
+GraalVM is a polyglot platform...
