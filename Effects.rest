@@ -1,12 +1,12 @@
 .. contents::
 
-Preste brings together both purely functional and imperative programming styles. Any "purely functional" language must permit some mechanism to make side effects to be able to do any useful work; what's important is that such "impure" functions are clearly isolated from their pure counterparts.
+Calipto brings together both purely functional and imperative programming styles. Any "purely functional" language must permit some mechanism to make side effects to be able to do any useful work; what's important is that such "impure" functions are clearly isolated from their pure counterparts.
 
-Impure functions in Preste are required to declare which side effects they are permitted to make. These constraints are then statically verified; if a function tries to make a side effect which it does not declare, either directly, or indirectly via another function call, this is an error.
+Impure functions in Calipto are required to declare which side effects they are permitted to make. These constraints are then statically verified; if a function tries to make a side effect which it does not declare, either directly, or indirectly via another function call, this is an error.
 
 Functions which do not declare any side effects are therefore pure, and so the programmer (and compiler) can be confident that it is safe to reason about them locally.
 
-Most functional languages choose to isolate side effects monadically, but Preste chooses a simpler abstraction which is equally expressive and which is a more natural fit within an otherwise-imperative language; scoped continuations. https://www.youtube.com/watch?v=449j7oKQVkc
+Most functional languages choose to isolate side effects monadically, but Calipto chooses a simpler abstraction which is equally expressive and which is a more natural fit within an otherwise-imperative language; scoped continuations. https://www.youtube.com/watch?v=449j7oKQVkc
 
 Built-in Side Effects
 =====================
