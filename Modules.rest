@@ -21,3 +21,45 @@ Isolation and Safety
 
 Dependency Resolution
 ---------------------
+
+Separate Compilation
+--------------------
+
+The simplest model is to not support separate compilation of components at all. This leaves us with two options:
+Perform static compilation with static linking to produce a closed binary.
+Perform dynamic compilation of scripts with dynamic linking to execute directly.
+This may be sufficient for most circumstances, but it means that many modular models of deployment are denied the benefits of static compilation and type checking.
+
+Alternatively the expanded form post-compilation must properly encode its interface WRT exports/types/etc. so that we can import it from other modules at a later stage without recompiling it. In other words, any compiler-context side effects which can be made by expanding macros must also be reproducible by looking at the expanded source.
+
+Interaction Model
+-----------------
+
+What is actually shared between modules? Do we simply declare (export)s and (import)s to pass around static data between modules? This is useful, but ideally we want to facilitate richer models of interaction between modules.
+A module should be more than a static piece of data, it should have state and be able to handle side effects. Some examples
+Type system module; maintains state which describes relationships between types across many other modules. Available at compile time and run time.
+Logging module; provides log side effect, multiplexes logs into single stream, pipes log stream to various outputs. Available at compile time and run time.
+Module which abstracts over some kind of stateful IO
+
+This is similar to the actor model, in that a module receiving and responding to effects is analogous to an actor receiving and responding to messages. The main difference is that two modules cannot be mutually side-effecting, directly or indirectly. Side effects are limited to propagate through a DAG of modules, since effects can only propagate upwards through the calling context.
+
+To handle side effects a module can just have (handle) expressions occur directly within it. Does it make sense for a module to only handle a finite number of effects and then stop handling them? Should a module always only end with a (while (handle))? What about exports which occur after handle sections?
+
+Maybe instead of a module directly handling effects it can export handlers.
+
+
+
+
+Or all the expressions in a source file other than the last one are considered setup. They all run when we "read" the source file. The last one can contain handler code and is run when we "eval" the source file. Can we formalise this in some way which allows all the "read" initialisation stuff to be done at compile time, and baked into some binary, then only run the end bit at runtime? This would mean the only builtin side effect handlers available for the "read" stuff would be the compiler ones.
+Module Resolution
+Modules can depend on each other in any order, but we can't have circular interdependencies. How can we have each (require X) wait for module X to complete before continuing?
+
+A few options:
+
+A module is just a script file, no metadata. To launch a set of modules in parallel, we need to deal with interdependencies between them on the fly with some complex dance of yields and handles …
+We don't launch modules in parallel. We launch one root module and link to the others as they're referenced.
+A module has some kind of manifest which declares the dependencies beforehand. This means it's easy to link modules at runtime even with a parallel launch since we know how to order them, but we need some kind of build tooling.
+
+If we have a manifest with well defined capabilities/requirements we can specify much more complex interdependencies that just "module A depends on module B" etc. Learn from OSGi, but take it further. For example, we'd like to be able to depend on other kinds of resources, and have arbitrary conditional provisions, e.g. "provides service X in presence of configuration Y" for a configurable service, and a type-checked configuration. Here a "service" is perhaps an effect handler.
+
+We can build a manifest-driven module system on top of a more basic system.
