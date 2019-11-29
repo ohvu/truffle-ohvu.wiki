@@ -157,7 +157,7 @@ But how do we determine that the first invocation of `concat` is partial, and sh
 
 Currying is even more problematic; if we curry a series of variable-arity functions together the number of valid argument bindings explodes and we are forced to choose a resolution arbitrarily.
 
-These problems don't make implicit partial application and currying impossible, but they do severely limit the places in which they can be useful, and they do make them more difficult to reason about precisely. For these reasons, Preste chooses a different abstraction; a partial application must be explicit.
+These problems don't make implicit partial application and currying impossible, but they do severely limit the places in which they can be useful, and they do make them more difficult to reason about precisely. For these reasons, Calipto chooses a different abstraction; a partial application must be explicit.
 
     ((partial concat "Hello, ") "World!")
 
