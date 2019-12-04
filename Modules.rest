@@ -8,13 +8,17 @@ Interaction with the module system from user code is performed by way of side ef
 Publishing Modules
 ------------------
 
+(export something)
+
 Consuming Modules
 -----------------
+
+(import something)
 
 Behind the Scenes
 =================
 
-If the module system is surfaced in the language through side effects, this implies that behind the scenes there is a handler to mediate between modules, and in turn that handlers can be introduced by the user to customise this behaviour.
+The module system is surfaced in the language through side effects for import and export. These effects may be handled differently depending on the platform and mode of deployment, or as with any effects the user may provide their own handlers to customise this behaviour.
 
 Isolation and Safety
 --------------------
