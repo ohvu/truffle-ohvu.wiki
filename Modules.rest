@@ -26,6 +26,14 @@ Isolation and Safety
 Dependency Resolution
 ---------------------
 
+Modules are always simply imported by name. An imported module name should not be twisted to convey any information about the way it needs to be resolved, for instance by taking the form of a relative path. In fact the way in which a module import is resolved is not specified at all; it may be by filesystem search, database lookup, downloading from a CMS, or even dynamic code generation. This is a lesson learned from looking at module systems in other languages, where competing module systems often conflict with one another fracturing the language ecosystem.
+
+- The parallel evolution of the Node.js ecosystem and the ES6 Module specification (along with CommonJS, SystemJS, AMD, etc.)
+
+- The struggle of the well-established OSGi module system to adapt to the release of the Java Platform Module System.
+
+Deploying against different module systems should not require source-level changes.
+
 Separate Compilation
 --------------------
 
