@@ -1,5 +1,11 @@
 .. contents::
 
+Modules are just a collection of code and resources which provide a set of capabilities and also declare a set of requirements.
+
+A compiled module is always versioned. A module must either be compiled against a baseline version, with the semantic version bumped accordingly, or compiled as version 0.0.0.
+
+Each declared function / constant / exported unit of code produces a hash when compiled, and also lists the hashes of compatible previous versions. This allows code compiled against older versions to link against newer versions where appropriate.
+
 Using Modules
 =============
 
