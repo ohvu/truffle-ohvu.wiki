@@ -112,6 +112,8 @@ evaluates to
 t1 = ((0 b) (1 c))
 t2 = ((1 b) (2 c))
 
+That means we need a special macro expansion for [H . T] that re-indexes the elements of T. This is perfectly simple to implement for a union operation (and perfectly fast under the hood), but might cause trouble for a type-checker… but then if we're allowing arbitrary rules on patterns a type checker is already going to struggle.
+
 Functions
 =========
 
