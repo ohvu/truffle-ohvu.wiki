@@ -49,11 +49,13 @@ Immutability
 This allows for efficient sharing of sub-structure and helps to produce some interesting properties in our type system.
 
 Literals
-----------
+--------
 
 Special forms are provided for denoting numeric and textual literals. These forms have no special linguistic status and are implemented as reader macros.
 
-Integers:
+Integers
+~~~~~~~~
+
 1
 ^int 1
 Doubles:
@@ -66,7 +68,8 @@ Longs:
 ^long 1
 10000000000
 
-Strings:
+Strings
+~~~~~~~
 
 "\tHello, world.\n"
 ; =>     Hello, world
@@ -87,6 +90,27 @@ public static void sayHello(String addressee) {
     System.out.print("Hello, " + addressee + "\n");
 }
 "\\
+
+Vectors
+~~~~~~~
+
+[a b c]
+
+macro expands to
+
+((0 a) (1 b) (2 c))
+
+and then
+
+(let [a . t] [a b c]
+    t)
+(let (a . t) [a b c]
+    t)
+
+evaluates to
+
+t1 = ((0 b) (1 c))
+t2 = ((1 b) (2 c))
 
 Functions
 =========
