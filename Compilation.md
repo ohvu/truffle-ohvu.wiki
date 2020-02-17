@@ -1,3 +1,5 @@
+.. contents::
+
 Phases of Compilation and Evaluation
 ====================================
 
